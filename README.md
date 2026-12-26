@@ -1,80 +1,73 @@
-# FreshMart
+# FreshMart – Grocery Shopping Website
 
-A grocery shopping web application built with **ASP.NET Core Razor Pages** and **Entity Framework Core**.
-
-FreshMart provides customer shopping, cart, checkout, order, payment, inventory, and admin management functionality.
+FreshMart is a full-stack grocery shopping website where customers can browse products, manage their cart, place orders and make payments. It also provides an admin panel to manage products, orders, customers and inventory.
 
 ## Features
 
-* Customer registration and login
-* Product and category browsing
-* Shopping cart
-* Checkout and delivery validation
-* Order management and cancellation
-* Payment flow with failure, retry, and expiry handling
-* Inventory and stock validation
-* Admin dashboard and order management
-* Role-based authorization
-* Database transactions and concurrency handling
+### Customer
+- User registration and login
+- Browse products and categories
+- Add products to cart and manage quantities
+- Place orders and view order history
+- Payment processing, retries, and order cancellation
+- View order details and invoices
 
-## Tech Stack
+### Admin
+- Admin dashboard
+- Manage products and categories
+- View and manage customer orders
+- Manage customer information
+- Track inventory and product stock
+- View invoices and delivery slips
 
-* **C# / ASP.NET Core Razor Pages**
-* **Entity Framework Core**
-* **ASP.NET Core Identity**
-* **SQL Database**
-* **HTML / CSS / JavaScript**
-* **Git**
+## Technology Stack
 
-## Project Structure
+| Area | Technologies |
+|---|---|
+| Backend | C#, ASP.NET Core Razor Pages |
+| Frontend | HTML, CSS, Bootstrap, JavaScript |
+| Database | Microsoft SQL Server |
+| ORM | Entity Framework Core |
+| Version Control | Git and GitHub |
 
-```text
-GroceryShopping/
-├── Data/
-├── Models/
-├── Services/
-├── Pages/
-├── Migrations/
-├── wwwroot/
-├── docs/
-├── Program.cs
-├── appsettings.json
-└── GroceryShopping.csproj
-```
+## Getting Started
 
-## Run Locally
-
-```bash
-dotnet restore
-dotnet build
-dotnet run
-```
-
-The application URL will be shown in the terminal after starting the application.
+1. Clone the repository.
+2. Open the project in Visual Studio or VS Code.
+3. Configure the database connection.
+4. Restore the NuGet packages.
+5. Apply the required Entity Framework migrations to your development database.
+6. Run the application.
 
 ## Documentation
 
-Detailed technical documentation is available in [`docs/`](docs/):
+Detailed technical documentation is available in the [`docs/`](docs/) folder:
 
-* [Architecture](docs/ARCHITECTURE.md)
-* [Features](docs/FEATURES.md)
-* [Database](docs/DATABASE.md)
-* [User Flow](docs/USER-FLOW.md)
-* [Admin Flow](docs/ADMIN-FLOW.md)
-* [Security](docs/SECURITY.md)
-* [Stock & Concurrency](docs/STOCK-CONCURRENCY.md)
-* [Payment](docs/PAYMENT.md)
-* [Data Consistency](docs/DATA-CONSISTENCY.md)
-* [Testing](docs/TESTING.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Features](docs/FEATURES.md)
+- [Database](docs/DATABASE.md)
+- [User Flow](docs/USER-FLOW.md)
+- [Admin Flow](docs/ADMIN-FLOW.md)
+- [Security](docs/SECURITY.md)
+- [Stock & Concurrency](docs/STOCK-CONCURRENCY.md)
+- [Payment](docs/PAYMENT.md)
+- [Data Consistency](docs/DATA-CONSISTENCY.md)
+- [Testing](docs/TESTING.md)
 
-## Status
+## Project Documentation
 
-**Development / Validation Phase**
+Detailed documentation is available in the `docs` folder:
 
-Core shopping, order, payment, inventory, and admin functionality has been implemented. Final validation and testing are in progress.
+- Application Architecture
+- Features
+- Database Design
+- Customer User Flow
+- Admin Flow
+- Security
+- Stock and Concurrency
+- Payment Flow
+- Data Consistency
 
-## Author
+## License
 
-**Neha Sawant**
-
-GitHub: [nehasawant99](https://github.com/nehasawant99)
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
