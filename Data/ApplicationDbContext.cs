@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GroceryShopping.Data;
 
-public class ApplicationDbContext 
+public class ApplicationDbContext
     : IdentityDbContext<IdentityUser, IdentityRole, string>
 {
     public ApplicationDbContext(
@@ -18,9 +18,26 @@ public class ApplicationDbContext
 
     public DbSet<Product> Products { get; set; }
 
+    public DbSet<Order> Orders { get; set; }
+
+    public DbSet<OrderItem> OrderItems { get; set; }
+
+    public DbSet<Payment> Payments { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // =========================
+        // ORDER - PAYMENT
+        // =========================
+
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.Payment)
+            .WithOne(p => p.Order)
+            .HasForeignKey<Payment>(p => p.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
 
         // =========================
         // PRODUCT PRICE PRECISION
@@ -29,6 +46,50 @@ public class ApplicationDbContext
         modelBuilder.Entity<Product>()
             .Property(p => p.Price)
             .HasPrecision(18, 2);
+
+
+        // =========================
+        // ORDER PRICE PRECISION
+        // =========================
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.Subtotal)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.DeliveryCharge)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.Total)
+            .HasPrecision(18, 2);
+
+
+        // =========================
+        // ORDER ITEM PRICE PRECISION
+        // =========================
+
+        modelBuilder.Entity<OrderItem>()
+            .Property(o => o.Price)
+            .HasPrecision(18, 2);
+
+
+        // =========================
+        // PAYMENT AMOUNT PRECISION
+        // =========================
+
+        modelBuilder.Entity<Payment>()
+            .Property(p => p.Amount)
+            .HasPrecision(18, 2);
+
+
+        // =========================
+        // PRODUCT CONCURRENCY
+        // =========================
+
+        modelBuilder.Entity<Product>()
+            .Property(p => p.RowVersion)
+            .IsRowVersion();
 
 
         // =========================

@@ -75,6 +75,131 @@ namespace GroceryShopping.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GroceryShopping.Models.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("DeliveryCharge")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Pincode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("GroceryShopping.Models.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("GroceryShopping.Models.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("PaymentDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TransactionId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.ToTable("Payments");
+                });
+
             modelBuilder.Entity("GroceryShopping.Models.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -105,6 +230,12 @@ namespace GroceryShopping.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("StockQuantity")
                         .HasColumnType("int");
 
@@ -124,6 +255,7 @@ namespace GroceryShopping.Migrations
                             IsAvailable = true,
                             Name = "Fresh Apples",
                             Price = 180m,
+                            RowVersion = new byte[0],
                             StockQuantity = 50
                         },
                         new
@@ -135,6 +267,7 @@ namespace GroceryShopping.Migrations
                             IsAvailable = true,
                             Name = "Fresh Bananas",
                             Price = 60m,
+                            RowVersion = new byte[0],
                             StockQuantity = 80
                         },
                         new
@@ -146,6 +279,7 @@ namespace GroceryShopping.Migrations
                             IsAvailable = true,
                             Name = "Potatoes",
                             Price = 40m,
+                            RowVersion = new byte[0],
                             StockQuantity = 100
                         },
                         new
@@ -157,6 +291,7 @@ namespace GroceryShopping.Migrations
                             IsAvailable = true,
                             Name = "Fresh Milk",
                             Price = 60m,
+                            RowVersion = new byte[0],
                             StockQuantity = 50
                         },
                         new
@@ -168,6 +303,7 @@ namespace GroceryShopping.Migrations
                             IsAvailable = true,
                             Name = "Brown Bread",
                             Price = 50m,
+                            RowVersion = new byte[0],
                             StockQuantity = 40
                         },
                         new
@@ -179,6 +315,7 @@ namespace GroceryShopping.Migrations
                             IsAvailable = true,
                             Name = "Potato Chips",
                             Price = 30m,
+                            RowVersion = new byte[0],
                             StockQuantity = 100
                         });
                 });
@@ -385,6 +522,36 @@ namespace GroceryShopping.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("GroceryShopping.Models.OrderItem", b =>
+                {
+                    b.HasOne("GroceryShopping.Models.Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GroceryShopping.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("GroceryShopping.Models.Payment", b =>
+                {
+                    b.HasOne("GroceryShopping.Models.Order", "Order")
+                        .WithOne("Payment")
+                        .HasForeignKey("GroceryShopping.Models.Payment", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("GroceryShopping.Models.Product", b =>
                 {
                     b.HasOne("GroceryShopping.Models.Category", "Category")
@@ -450,6 +617,13 @@ namespace GroceryShopping.Migrations
             modelBuilder.Entity("GroceryShopping.Models.Category", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("GroceryShopping.Models.Order", b =>
+                {
+                    b.Navigation("OrderItems");
+
+                    b.Navigation("Payment");
                 });
 #pragma warning restore 612, 618
         }

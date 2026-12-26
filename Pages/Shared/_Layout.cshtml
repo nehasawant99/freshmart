@@ -1,67 +1,77 @@
-﻿<!DOCTYPE html>
+@{
+    var isAdmin = User.IsInRole("Admin");
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
     <title>@ViewData["Title"] - FreshMart</title>
-
     <link rel="stylesheet" href="~/css/site.css" />
+    @if (isAdmin)
+    {
+        <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    }
 </head>
-
-<body>
-
-    <!-- Navigation -->
-    <header class="navbar">
-
-        <div class="container navbar-content">
-
-            <a class="brand" asp-page="/Index">
-                FreshMart
+<body class="@(isAdmin ? "admin-shell" : "customer-shell")">
+@if (isAdmin)
+{
+    <div class="admin-app">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" asp-page="/Admin/Index">
+                <strong>FreshMart</strong>
             </a>
 
-            <nav class="nav-links">
+            <nav class="admin-sidebar-nav" aria-label="Admin navigation">
+                <a class="admin-nav-link" asp-page="/Admin/Index">Dashboard</a>
+                <a class="admin-nav-link" asp-page="/Admin/Products/Index">Products</a>
+                <a class="admin-nav-link" asp-page="/Admin/Orders/Index">Orders</a>
+                <a class="admin-nav-link" asp-page="/Admin/Categories/Index">Categories</a>
+                <a class="admin-nav-link" asp-page="/Admin/Customers/Index">Customers</a>
+            </nav>
+        </aside>
 
-    <a asp-page="/Index">Home</a>
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <partial name="_LoginPartial" />
+            </header>
 
-    <a asp-page="/Products">Products</a>
+            <main class="admin-content">
+                @RenderBody()
+            </main>
 
-    <a asp-page="/Categories">Categories</a>
-
-    <a asp-page="/Cart">Cart</a>
-
-    <partial name="_LoginPartial" />
-
-</nav>
-
+            <footer class="admin-footer">
+                <span>© 2026 FreshMart</span>
+            </footer>
         </div>
-
+    </div>
+}
+else
+{
+    <header class="navbar">
+        <div class="container navbar-content">
+            <a class="brand" asp-page="/Index">FreshMart</a>
+            <nav class="nav-links">
+                <a asp-page="/Index">Home</a>
+                <a asp-page="/Products">Products</a>
+                <a asp-page="/Categories">Categories</a>
+                <a asp-page="/Cart">Cart</a>
+                <partial name="_LoginPartial" />
+            </nav>
+        </div>
     </header>
-
-
-    <!-- Main Page Content -->
 
     <main>
         @RenderBody()
     </main>
 
-
-    <!-- Footer -->
-
     <footer class="footer">
-
         <div class="container">
-
-            <p>
-                © 2026 FreshMart. All rights reserved.
-            </p>
-
+            <p>© 2026 FreshMart. All rights reserved.</p>
         </div>
-
     </footer>
+}
 
-
-    @await RenderSectionAsync("Scripts", required: false)
-
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

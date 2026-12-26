@@ -1,0 +1,119 @@
+@page
+@model GroceryShopping.Pages.Admin.IndexModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="admin-dashboard-page">
+
+    <div class="admin-page-intro">
+        <div>
+            <h2>Dashboard</h2>
+            <p>Overview of your store activity.</p>
+        </div>
+        <a asp-page="/Admin/Products/Create" class="admin-primary-action">
+            <span>+</span> Add product
+        </a>
+    </div>
+
+    <div class="admin-dashboard">
+
+        <article class="dashboard-card">
+            <div class="admin-metric-top">
+                <span class="dashboard-label">TOTAL PRODUCTS</span>
+                <span class="admin-metric-icon">PR</span>
+            </div>
+            <h2>@Model.ProductCount</h2>
+            <p>Products in your catalogue</p>
+            <a asp-page="/Admin/Products/Index" class="admin-metric-link">
+                Manage products →
+            </a>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="admin-metric-top">
+                <span class="dashboard-label">TOTAL ORDERS</span>
+                <span class="admin-metric-icon admin-icon-orders">OR</span>
+            </div>
+            <h2>@Model.OrderCount</h2>
+            <p>Orders received by your store</p>
+            <a asp-page="/Admin/Orders/Index" class="admin-metric-link">
+                View orders →
+            </a>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="admin-metric-top">
+                <span class="dashboard-label">CUSTOMERS</span>
+                <span class="admin-metric-icon admin-icon-customers">CU</span>
+            </div>
+            <h2>@Model.CustomerCount</h2>
+            <p>Registered customer accounts</p>
+            <a asp-page="/Admin/Customers/Index" class="admin-metric-link">
+                View customers →
+            </a>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="admin-metric-top">
+                <span class="dashboard-label">TOTAL SALES</span>
+                <span class="admin-metric-icon admin-icon-sales">₹</span>
+            </div>
+            <h2>₹@Model.TotalSales.ToString("N2")</h2>
+            <p>Total value of recorded orders</p>
+            <a asp-page="/Admin/Orders/Index" class="admin-metric-link">
+                Review sales →
+            </a>
+        </article>
+
+    </div>
+
+    <div class="admin-dashboard-lower admin-dashboard-single">
+
+        <section class="admin-recent-orders">
+            <div class="admin-section-header">
+                <div>
+                    <h2>Recent orders</h2>
+                    <p>Keep track of the latest customer purchases.</p>
+                </div>
+                <a asp-page="/Admin/Orders/Index" class="admin-text-link">
+                    View all orders →
+                </a>
+            </div>
+
+            @if (Model.RecentOrders.Count == 0)
+            {
+                <div class="admin-empty-state">
+                    <h3>No orders yet</h3>
+                    <p>Customer orders will appear here when they are placed.</p>
+                </div>
+            }
+            else
+            {
+                <div class="admin-orders-list">
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <a class="admin-order-row"
+                           asp-page="/Admin/Orders/Details"
+                           asp-route-id="@order.Id">
+
+                            <div class="admin-order-info">
+                                <strong>Order #@order.Id</strong>
+                                <span>@order.OrderDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span>
+                            </div>
+
+                            <div class="admin-order-total">
+                                <strong>₹@order.Total.ToString("N2")</strong>
+                            </div>
+
+                            <span class="admin-order-status">@order.Status</span>
+                            <span class="admin-order-arrow">→</span>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+
+    </div>
+</section>

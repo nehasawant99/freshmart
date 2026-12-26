@@ -9,32 +9,25 @@ public class ProfileModel : PageModel
 {
     private readonly UserManager<IdentityUser> _userManager;
 
-    public ProfileModel(
-        UserManager<IdentityUser> userManager)
+    public ProfileModel(UserManager<IdentityUser> userManager)
     {
         _userManager = userManager;
     }
 
-    public string Email { get; set; } = string.Empty;
+    public string Email { get; private set; } = string.Empty;
 
-    public string Role { get; set; } = "Customer";
-
+    public string Role { get; private set; } = "Customer";
 
     public async Task OnGetAsync()
     {
-        var user =
-            await _userManager.GetUserAsync(User);
-
+        var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
             return;
         }
 
         Email = user.Email ?? string.Empty;
-
-        var roles =
-            await _userManager.GetRolesAsync(user);
-
+        var roles = await _userManager.GetRolesAsync(user);
         Role = roles.FirstOrDefault() ?? "Customer";
     }
 }

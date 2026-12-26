@@ -1,0 +1,117 @@
+@page "{id:int}"
+@model GroceryShopping.Pages.Admin.Orders.InvoiceModel
+@{
+    ViewData["Title"] = $"Invoice - Order #{Model.Order?.Id}";
+}
+
+<style>
+    .document-wrap { max-width: 900px; margin: 35px auto; padding: 34px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
+    .document-top, .document-row, .document-total { display:flex; justify-content:space-between; gap:20px; }
+    .document-top { align-items:flex-start; padding-bottom:24px; border-bottom:2px solid #15803d; }
+    .document-brand { color:#15803d; font-size:28px; font-weight:700; }
+    .document-kicker { color:#6b7280; font-size:12px; font-weight:700; letter-spacing:1px; }
+    .document-section { margin-top:26px; }
+    .document-section h2 { font-size:15px; margin-bottom:12px; color:#166534; }
+    .document-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    .document-muted { color:#6b7280; }
+    .document-table { width:100%; border-collapse:collapse; margin-top:12px; }
+    .document-table th,.document-table td { padding:12px 10px; border-bottom:1px solid #e5e7eb; text-align:left; }
+    .document-table th:last-child,.document-table td:last-child { text-align:right; }
+    .document-summary { max-width:340px; margin:18px 0 0 auto; }
+    .document-row { padding:7px 0; }
+    .document-total { margin-top:8px; padding-top:12px; border-top:2px solid #15803d; font-size:20px; font-weight:700; }
+    .document-actions { max-width:900px; margin:0 auto 35px; display:flex; gap:12px; }
+    .document-button { display:inline-block; padding:10px 18px; border:0; border-radius:6px; background:#15803d; color:#fff; cursor:pointer; text-decoration:none; font:inherit; }
+    .document-button.secondary { background:#f3f4f6; color:#1f2937; }
+    @@media print {
+        body { background:#fff !important; }
+        .navbar, .footer, .document-actions { display:none !important; }
+        main { margin:0 !important; padding:0 !important; }
+        .document-wrap { max-width:none; margin:0; padding:12mm; border:0; border-radius:0; }
+        @@page { size:A4; margin:10mm; }
+    }
+    @@media(max-width:650px) {
+        .document-wrap { margin:15px; padding:20px; }
+        .document-grid { grid-template-columns:1fr; }
+        .document-top { flex-direction:column; }
+    }
+</style>
+
+@if (Model.Order is not null)
+{
+    var order = Model.Order;
+    <div class="document-wrap">
+        <div class="document-top">
+            <div>
+                <div class="document-brand">FreshMart</div>
+                <div class="document-muted">Fresh groceries, delivered to your door</div>
+            </div>
+            <div style="text-align:right">
+                <div class="document-kicker">ORDER INVOICE</div>
+                <h1 style="font-size:25px">#FM-@order.Id</h1>
+                <div class="document-muted">@order.OrderDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                <div><strong>Status:</strong> @(order.Status == "OutForDelivery" ? "Out for Delivery" : order.Status)</div>
+            </div>
+        </div>
+
+        <div class="document-grid document-section">
+            <div>
+                <h2>BILLED TO</h2>
+                <strong>@order.FullName</strong><br />
+                @order.PhoneNumber
+            </div>
+            <div>
+                <h2>DELIVERY ADDRESS</h2>
+                @order.Address<br />
+                @order.City - @order.Pincode
+            </div>
+        </div>
+
+        <div class="document-section">
+            <h2>ORDER ITEMS</h2>
+            <table class="document-table">
+                <thead>
+                    <tr><th>Product</th><th>Unit Price</th><th>Quantity</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var item in order.OrderItems)
+                {
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>₹@item.Price.ToString("0.00")</td>
+                        <td>@item.Quantity</td>
+                        <td>₹@item.Total.ToString("0.00")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="document-summary">
+            <div class="document-row"><span>Subtotal</span><strong>₹@order.Subtotal.ToString("0.00")</strong></div>
+            <div class="document-row"><span>Delivery charge</span><strong>₹@order.DeliveryCharge.ToString("0.00")</strong></div>
+            <div class="document-total"><span>Grand total</span><span>₹@order.Total.ToString("0.00")</span></div>
+        </div>
+
+        <div class="document-section">
+            <h2>PAYMENT INFORMATION</h2>
+            @if (order.Payment is not null)
+            {
+                <div class="document-row"><span>Payment method</span><strong>@(order.Payment.PaymentMethod == "CashOnDelivery" ? "Cash on Delivery" : order.Payment.PaymentMethod)</strong></div>
+                <div class="document-row"><span>Payment status</span><strong>@order.Payment.Status</strong></div>
+                <div class="document-row"><span>Amount</span><strong>₹@order.Payment.Amount.ToString("0.00")</strong></div>
+                <div class="document-row"><span>Transaction ID</span><strong>@(string.IsNullOrWhiteSpace(order.Payment.TransactionId) ? "—" : order.Payment.TransactionId)</strong></div>
+                <div class="document-row"><span>Payment date</span><strong>@order.Payment.PaymentDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</strong></div>
+            }
+            else
+            {
+                <div class="document-muted">No payment record is available for this order.</div>
+            }
+        </div>
+        <p class="document-muted" style="margin-top:30px;text-align:center">Thank you for shopping with FreshMart.</p>
+    </div>
+    <div class="document-actions">
+        <button type="button" class="document-button" onclick="window.print()">Print / Save as PDF</button>
+        <a asp-page="/Admin/Orders/Details" asp-route-id="@order.Id" class="document-button secondary">Back to Order</a>
+    </div>
+}
