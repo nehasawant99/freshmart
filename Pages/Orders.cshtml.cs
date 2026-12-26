@@ -1,10 +1,11 @@
+using System.Data;
+using System.Security.Claims;
 using GroceryShopping.Data;
 using GroceryShopping.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 
 namespace GroceryShopping.Pages;
 
@@ -18,84 +19,82 @@ public class OrdersModel : PageModel
         _context = context;
     }
 
-    public List<Order> Orders { get; set; } = new();
+    public List<Order> Orders { get; private set; } = new();
 
-    // =========================
-    // LOAD USER ORDERS
-    // =========================
+    public bool CanCancel(Order order)
+    {
+        return string.Equals(order.Status, "Pending", StringComparison.OrdinalIgnoreCase)
+            && (order.Payment == null
+                || string.Equals(order.Payment.Status, "Pending", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(order.Payment.Status, "Failed", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(order.Payment.Status, "Expired", StringComparison.OrdinalIgnoreCase));
+    }
 
     public async Task OnGetAsync()
     {
-        var userId = User.FindFirstValue(
-            ClaimTypes.NameIdentifier);
-
-        if (string.IsNullOrEmpty(userId))
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
         {
             return;
         }
 
         Orders = await _context.Orders
-            .Include(o => o.OrderItems)
-            .Where(o => o.UserId == userId)
-            .OrderByDescending(o => o.OrderDate)
+            .AsNoTracking()
+            .Include(order => order.OrderItems)
+            .Include(order => order.Payment)
+            .Where(order => order.UserId == userId)
+            .OrderByDescending(order => order.OrderDate)
+            .ThenByDescending(order => order.Id)
             .ToListAsync();
     }
 
-
-    // =========================
-    // CANCEL ORDER
-    // =========================
-
     public async Task<IActionResult> OnPostCancelAsync(int id)
     {
-        var userId = User.FindFirstValue(
-            ClaimTypes.NameIdentifier);
-
-        if (string.IsNullOrEmpty(userId))
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
         {
             return Challenge();
         }
 
+        // Serializable isolation prevents two simultaneous cancel requests
+        // from restoring the same order's stock more than once.
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable);
+
         var order = await _context.Orders
-            .Include(o => o.OrderItems)
-            .FirstOrDefaultAsync(o =>
-                o.Id == id &&
-                o.UserId == userId);
+            .Include(item => item.OrderItems)
+            .Include(item => item.Payment)
+            .FirstOrDefaultAsync(item => item.Id == id && item.UserId == userId);
 
         if (order == null)
         {
+            await transaction.RollbackAsync();
             return NotFound();
         }
 
-        // Only Pending or Confirmed orders can be cancelled
-
-        if (order.Status != "Pending" &&
-            order.Status != "Confirmed")
+        if (!CanCancel(order))
         {
+            await transaction.RollbackAsync();
+            TempData["OrderMessage"] = "This order can no longer be cancelled. Paid or confirmed orders cannot be cancelled here.";
             return RedirectToPage();
         }
 
-        // Restore product stock
-
-        foreach (var item in order.OrderItems)
+        foreach (var orderItem in order.OrderItems)
         {
             var product = await _context.Products
-                .FirstOrDefaultAsync(p =>
-                    p.Id == item.ProductId);
+                .FirstOrDefaultAsync(item => item.Id == orderItem.ProductId);
 
             if (product != null)
             {
-                product.StockQuantity += item.Quantity;
+                product.StockQuantity += orderItem.Quantity;
             }
         }
 
-        // Update order status
-
         order.Status = "Cancelled";
-
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
+        TempData["OrderMessage"] = $"Order #{order.Id} was cancelled successfully.";
         return RedirectToPage();
     }
 }
-

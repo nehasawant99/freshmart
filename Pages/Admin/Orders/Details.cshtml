@@ -13,10 +13,6 @@
 
         <div class="page-header">
 
-            <span class="section-label">
-                FRESHMART ADMIN
-            </span>
-
             <h1>
                 Order #@Model.Order!.Id
             </h1>
@@ -384,6 +380,25 @@
                 </div>
 
             </div>
+
+        </div>
+
+
+        <!-- Printable Order Documents -->
+
+        <div class="admin-detail-actions">
+
+            <a asp-page="/Admin/Orders/Invoice"
+               asp-route-id="@Model.Order.Id"
+               class="primary-button">
+                Print Order Invoice
+            </a>
+
+            <a asp-page="/Admin/Orders/DeliverySlip"
+               asp-route-id="@Model.Order.Id"
+               class="secondary-button">
+                Print Delivery Slip
+            </a>
 
         </div>
 

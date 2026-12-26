@@ -2,191 +2,118 @@
 @model GroceryShopping.Pages.Admin.IndexModel
 
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Dashboard";
 }
 
-<section class="section">
+<section class="admin-dashboard-page">
 
-    <div class="container">
-
-        <!-- Page Header -->
-        <div class="page-header">
-
-            <span class="section-label">
-                FRESHMART ADMIN
-            </span>
-
-            <h1>
-                Dashboard
-            </h1>
-
-            <p>
-                Manage your FreshMart store from one place.
-            </p>
-
+    <div class="admin-page-intro">
+        <div>
+            <h2>Dashboard</h2>
+            <p>Overview of your store activity.</p>
         </div>
+        <a asp-page="/Admin/Products/Create" class="admin-primary-action">
+            <span>+</span> Add product
+        </a>
+    </div>
 
+    <div class="admin-dashboard">
 
-        <!-- Dashboard Statistics -->
-        <div class="admin-dashboard">
-
-            <!-- Products -->
-            <div class="dashboard-card">
-
-                <span class="dashboard-label">
-                    PRODUCTS
-                </span>
-
-                <h2>
-                    @Model.ProductCount
-                </h2>
-
-                <p>
-                    Total products
-                </p>
-
+        <article class="dashboard-card">
+            <div class="admin-metric-top">
+                <span class="dashboard-label">TOTAL PRODUCTS</span>
+                <span class="admin-metric-icon">PR</span>
             </div>
+            <h2>@Model.ProductCount</h2>
+            <p>Products in your catalogue</p>
+            <a asp-page="/Admin/Products/Index" class="admin-metric-link">
+                Manage products →
+            </a>
+        </article>
 
-
-            <!-- Orders -->
-            <div class="dashboard-card">
-
-                <span class="dashboard-label">
-                    ORDERS
-                </span>
-
-                <h2>
-                    @Model.OrderCount
-                </h2>
-
-                <p>
-                    Total orders
-                </p>
-
+        <article class="dashboard-card">
+            <div class="admin-metric-top">
+                <span class="dashboard-label">TOTAL ORDERS</span>
+                <span class="admin-metric-icon admin-icon-orders">OR</span>
             </div>
+            <h2>@Model.OrderCount</h2>
+            <p>Orders received by your store</p>
+            <a asp-page="/Admin/Orders/Index" class="admin-metric-link">
+                View orders →
+            </a>
+        </article>
 
-
-            <!-- Customers -->
-            <div class="dashboard-card">
-
-                <span class="dashboard-label">
-                    CUSTOMERS
-                </span>
-
-                <h2>
-                    @Model.CustomerCount
-                </h2>
-
-                <p>
-                    Registered customers
-                </p>
-
+        <article class="dashboard-card">
+            <div class="admin-metric-top">
+                <span class="dashboard-label">CUSTOMERS</span>
+                <span class="admin-metric-icon admin-icon-customers">CU</span>
             </div>
+            <h2>@Model.CustomerCount</h2>
+            <p>Registered customer accounts</p>
+            <a asp-page="/Admin/Customers/Index" class="admin-metric-link">
+                View customers →
+            </a>
+        </article>
 
-
-            <!-- Sales -->
-            <div class="dashboard-card">
-
-                <span class="dashboard-label">
-                    SALES
-                </span>
-
-                <h2>
-                    ₹@Model.TotalSales.ToString("0.00")
-                </h2>
-
-                <p>
-                    Total sales
-                </p>
-
+        <article class="dashboard-card">
+            <div class="admin-metric-top">
+                <span class="dashboard-label">TOTAL SALES</span>
+                <span class="admin-metric-icon admin-icon-sales">₹</span>
             </div>
+            <h2>₹@Model.TotalSales.ToString("N2")</h2>
+            <p>Total value of recorded orders</p>
+            <a asp-page="/Admin/Orders/Index" class="admin-metric-link">
+                Review sales →
+            </a>
+        </article>
 
-        </div>
+    </div>
 
+    <div class="admin-dashboard-lower admin-dashboard-single">
 
-        <!-- Recent Orders -->
         <section class="admin-recent-orders">
-
             <div class="admin-section-header">
-
                 <div>
-
-                    <span class="section-label">
-                        ORDER ACTIVITY
-                    </span>
-
-                    <h2>
-                        Recent Orders
-                    </h2>
-
+                    <h2>Recent orders</h2>
+                    <p>Keep track of the latest customer purchases.</p>
                 </div>
-
-                <span class="admin-view-link">
-                    Latest 5 orders
-                </span>
-
+                <a asp-page="/Admin/Orders/Index" class="admin-text-link">
+                    View all orders →
+                </a>
             </div>
-
 
             @if (Model.RecentOrders.Count == 0)
             {
                 <div class="admin-empty-state">
-
-                    <h3>
-                        No orders yet
-                    </h3>
-
-                    <p>
-                        Customer orders will appear here.
-                    </p>
-
+                    <h3>No orders yet</h3>
+                    <p>Customer orders will appear here when they are placed.</p>
                 </div>
             }
             else
             {
                 <div class="admin-orders-list">
-
                     @foreach (var order in Model.RecentOrders)
                     {
-                        <div class="admin-order-row">
+                        <a class="admin-order-row"
+                           asp-page="/Admin/Orders/Details"
+                           asp-route-id="@order.Id">
 
-                            <!-- Order Information -->
                             <div class="admin-order-info">
-
-                                <strong>
-                                    Order #@order.Id
-                                </strong>
-
-            <span>
-                @(order.OrderDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt"))
-            </span>
-
+                                <strong>Order #@order.Id</strong>
+                                <span>@order.OrderDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span>
                             </div>
 
-
-                            <!-- Order Total -->
                             <div class="admin-order-total">
-
-                                <strong>
-                                    ₹@order.Total.ToString("0.00")
-                                </strong>
-
+                                <strong>₹@order.Total.ToString("N2")</strong>
                             </div>
 
-
-                            <!-- Order Status -->
-                            <span class="admin-order-status">
-                                @order.Status
-                            </span>
-
-                        </div>
+                            <span class="admin-order-status">@order.Status</span>
+                            <span class="admin-order-arrow">→</span>
+                        </a>
                     }
-
                 </div>
             }
-
         </section>
 
     </div>
-
 </section>

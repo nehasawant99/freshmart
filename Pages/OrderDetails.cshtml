@@ -1,0 +1,105 @@
+@page "{id:int}"
+@model OrderDetailsModel
+
+@{
+    ViewData["Title"] = Model.Order == null ? "Order Receipt" : $"Receipt #{Model.Order.Id}";
+    var order = Model.Order;
+}
+
+@if (order != null)
+{
+    <section class="section receipt-section">
+        <div class="container">
+            <div class="receipt-toolbar">
+                <a asp-page="/Orders" class="receipt-back">← Back to My Orders</a>
+                <button type="button" class="primary-button" onclick="window.print()">Print Receipt</button>
+            </div>
+
+            <article class="receipt-card">
+                <header class="receipt-header">
+                    <div class="receipt-brand">FRESHMART</div>
+                    <p class="receipt-tagline">FRESHNESS AT YOUR DOORSTEP</p>
+                    <h1>ORDER RECEIPT</h1>
+                    <span class="status @order.Status.ToLowerInvariant()">@order.Status</span>
+                </header>
+
+                <div class="receipt-meta">
+                    <div><span>Receipt / Order number</span><strong>#@order.Id</strong></div>
+                    <div><span>Order date</span><strong>@order.OrderDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</strong></div>
+                </div>
+
+                <section class="receipt-block">
+                    <h2>Bill To</h2>
+                    <strong>@order.FullName</strong>
+                    <p>@order.PhoneNumber</p>
+                    <p>@order.Address, @order.City - @order.Pincode</p>
+                </section>
+
+                <section class="receipt-block">
+                    <h2>Items Purchased</h2>
+                    <div class="receipt-table-wrap">
+                        <table class="receipt-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="number-cell">Price</th>
+                                    <th class="number-cell">Qty</th>
+                                    <th class="number-cell">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in order.OrderItems)
+                                {
+                                    <tr>
+                                        <td>@item.ProductName</td>
+                                        <td class="number-cell">₹@item.Price.ToString("N2")</td>
+                                        <td class="number-cell">@item.Quantity</td>
+                                        <td class="number-cell">₹@item.Total.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="receipt-totals">
+                    <div><span>Subtotal</span><strong>₹@order.Subtotal.ToString("N2")</strong></div>
+                    <div><span>Delivery charge</span><strong>₹@order.DeliveryCharge.ToString("N2")</strong></div>
+                    <div class="receipt-grand-total"><span>Grand Total</span><strong>₹@order.Total.ToString("N2")</strong></div>
+                </section>
+
+                <section class="receipt-block receipt-payment">
+                    <h2>Payment Information</h2>
+                    @if (order.Payment != null)
+                    {
+                        <div><span>Payment method</span><strong>@(order.Payment.PaymentMethod == "CashOnDelivery" ? "Cash on Delivery" : order.Payment.PaymentMethod)</strong></div>
+                        <div><span>Payment status</span><strong>@order.Payment.Status</strong></div>
+                        <div><span>Amount</span><strong>₹@order.Payment.Amount.ToString("N2")</strong></div>
+                        @if (!string.IsNullOrWhiteSpace(order.Payment.TransactionId))
+                        {
+                            <div><span>Transaction reference</span><strong>@order.Payment.TransactionId</strong></div>
+                        }
+                        @if (string.Equals(order.Payment.Status, "Paid", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <div><span>Payment date</span><strong>@order.Payment.PaymentDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</strong></div>
+                        }
+                    }
+                    else
+                    {
+                        <p>Payment information is not available for this order.</p>
+                    }
+                </section>
+
+                @if (string.Equals(order.Status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                {
+                    <div class="receipt-notice">This order has been cancelled. This receipt is retained for your order history.</div>
+                }
+
+                <footer class="receipt-footer">
+                    <strong>Thank you for shopping with FreshMart!</strong>
+                    <p>We appreciate your order.</p>
+                </footer>
+            </article>
+        </div>
+    </section>
+}

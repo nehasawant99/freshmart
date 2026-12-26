@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GroceryShopping.Data;
 
-public class ApplicationDbContext 
+public class ApplicationDbContext
     : IdentityDbContext<IdentityUser, IdentityRole, string>
 {
     public ApplicationDbContext(
@@ -28,9 +28,9 @@ public class ApplicationDbContext
     {
         base.OnModelCreating(modelBuilder);
 
-          // =========================
-         //  ORDER - PAYMENT
-        //   =========================
+        // =========================
+        // ORDER - PAYMENT
+        // =========================
 
         modelBuilder.Entity<Order>()
             .HasOne(o => o.Payment)
@@ -47,13 +47,50 @@ public class ApplicationDbContext
             .Property(p => p.Price)
             .HasPrecision(18, 2);
 
-        // =========================
-        //    PRODUCT CONCURRENCY
-       //  =========================
 
-       modelBuilder.Entity<Product>()
-           .Property(p => p.RowVersion)
-           .IsRowVersion();
+        // =========================
+        // ORDER PRICE PRECISION
+        // =========================
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.Subtotal)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.DeliveryCharge)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Order>()
+            .Property(o => o.Total)
+            .HasPrecision(18, 2);
+
+
+        // =========================
+        // ORDER ITEM PRICE PRECISION
+        // =========================
+
+        modelBuilder.Entity<OrderItem>()
+            .Property(o => o.Price)
+            .HasPrecision(18, 2);
+
+
+        // =========================
+        // PAYMENT AMOUNT PRECISION
+        // =========================
+
+        modelBuilder.Entity<Payment>()
+            .Property(p => p.Amount)
+            .HasPrecision(18, 2);
+
+
+        // =========================
+        // PRODUCT CONCURRENCY
+        // =========================
+
+        modelBuilder.Entity<Product>()
+            .Property(p => p.RowVersion)
+            .IsRowVersion();
+
 
         // =========================
         // CATEGORIES

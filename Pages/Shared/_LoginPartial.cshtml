@@ -2,103 +2,33 @@
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 
-
 @if (SignInManager.IsSignedIn(User))
 {
     @if (User.IsInRole("Admin"))
     {
-        <!-- ADMIN ACCOUNT -->
-
-        <div class="account-dropdown">
-
-            <button type="button"
-                    class="account-button">
-
-                Admin ▾
-
-            </button>
-
-
-            <div class="account-menu">
-
-                <a asp-page="/Account/Profile">
-                    Profile
-                </a>
-
-
-                <form method="post"
-                      asp-page="/Account/Logout"
-                      class="logout-form">
-
-                    <button type="submit"
-                            class="logout-button">
-
-                        Logout
-
-                    </button>
-
-                </form>
-
-            </div>
-
+        <div class="admin-account-controls">
+            <a class="admin-account-link" asp-page="/Account/Profile">Profile</a>
+            <form method="post" asp-page="/Account/Logout" class="logout-form">
+                <button type="submit" class="admin-logout-button">Logout</button>
+            </form>
         </div>
     }
     else
     {
-        <!-- CUSTOMER ACCOUNT -->
-
         <div class="account-dropdown">
-
-            <button type="button"
-                    class="account-button">
-
-                Account ▾
-
-            </button>
-
-
+            <button type="button" class="account-button">Account ▾</button>
             <div class="account-menu">
-
-                <a asp-page="/Account/Profile">
-                    My Profile
-                </a>
-
-
-                <a asp-page="/Account/Profile"
-                   asp-fragment="orders">
-
-                    My Orders
-
-                </a>
-
-
-                <form method="post"
-                      asp-page="/Account/Logout"
-                      class="logout-form">
-
-                    <button type="submit"
-                            class="logout-button">
-
-                        Logout
-
-                    </button>
-
+                <a asp-page="/Account/Profile">My Profile</a>
+                <a asp-page="/Orders">My Orders</a>
+                <form method="post" asp-page="/Account/Logout" class="logout-form">
+                    <button type="submit" class="logout-button">Logout</button>
                 </form>
-
             </div>
-
         </div>
     }
 }
 else
 {
-    <!-- GUEST -->
-
-    <a asp-page="/Account/Login">
-        Login
-    </a>
-
-    <a asp-page="/Account/Register">
-        Register
-    </a>
+    <a asp-page="/Account/Login">Login</a>
+    <a asp-page="/Account/Register">Register</a>
 }
