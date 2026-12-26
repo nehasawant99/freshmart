@@ -1,6 +1,6 @@
 # FreshMart – Grocery Shopping Website
 
-FreshMart is a full-stack grocery shopping web application built using ASP.NET Core Razor Pages, C#, Entity Framework Core, and SQL Server. It provides a complete shopping experience with product browsing, cart management, checkout, order placement, and payment handling, along with an admin panel for managing products, orders, customers, and inventory.
+FreshMart is a full-stack grocery shopping web application developed using ASP.NET Core Razor Pages, C#, Entity Framework Core, and Microsoft SQL Server. It provides a platform for customers to shop for groceries online and for administrators to manage products, orders, customers, and inventory.
 
 ## Features
 
